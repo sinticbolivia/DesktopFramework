@@ -69,8 +69,9 @@ namespace SinticBolivia
 		}
 		protected void parseNodeGroup(Xml.Node* node, Type type)
 		{
+		    debug("Build node group for: %s, %s", type.name(), type == typeof(ArrayList) ? "true" : "false");
 			string target_index = node->name;
-			var obj_target = Object.new(type);
+			var obj_target = (type == typeof(ArrayList)) ? new ArrayList<string>() : Object.new(type);
 
 			for (Xml.Node* iter = node->children; iter != null; iter = iter->next)
 			{
@@ -83,6 +84,7 @@ namespace SinticBolivia
 
 				if( obj_target is Gee.ArrayList )
 				{
+				    debug("ArrayList.add: %s", node_content);
 					((Gee.ArrayList<string>)obj_target).add(node_content);
 				}
 				else if( obj_target is SBObject )
@@ -247,6 +249,19 @@ namespace SinticBolivia
 				stderr.printf("JSON ERROR: %s\n", e.message);
 				return null;
 			}
+		}
+		public Gee.ArrayList<T> get_list<T>(string key)
+		{
+			//if( this._values == null )
+			//    return new ArrayList<T>();
+			//if( !((HashMap<string, Value?>)this._values).has_key(key) )
+			//if( !this._values.has_key(key) )
+			//    return new ArrayList<T>();
+			//ArrayList<T> list = (ArrayList<T>)this._values.get(key);
+			Value? list = this.GetValue(key, null);
+			if( list == null )
+				return new ArrayList<T>();
+			return (ArrayList<T>)list;
 		}
 	}
 }
