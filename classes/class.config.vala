@@ -71,7 +71,7 @@ namespace SinticBolivia
 		{
 		    debug("Build node group for: %s, %s", type.name(), type == typeof(ArrayList) ? "true" : "false");
 			string target_index = node->name;
-			var obj_target = (type == typeof(ArrayList)) ? new ArrayList<string>() : Object.new(type);
+			var obj_target = (type == typeof(ArrayList)) ? new ArrayList<string>() : ((type == typeof(HashMap)) ? new HashMap<string, string>() : Object.new(type));
 
 			for (Xml.Node* iter = node->children; iter != null; iter = iter->next)
 			{
@@ -86,6 +86,11 @@ namespace SinticBolivia
 				{
 				    debug("ArrayList.add: %s", node_content);
 					((Gee.ArrayList<string>)obj_target).add(node_content);
+				}
+				else if( obj_target is HashMap )
+				{
+				    debug("HashMap.set: %s,%s", node_name, node_content);
+					((HashMap<string, string>)obj_target).set(node_name, node_content);
 				}
 				else if( obj_target is SBObject )
 				{
@@ -262,6 +267,13 @@ namespace SinticBolivia
 			if( list == null )
 				return new ArrayList<T>();
 			return (ArrayList<T>)list;
+		}
+		public Gee.HashMap<string, string> get_hashmap(string key)
+		{
+            Value? data = this.GetValue(key, null);
+    		if( data == null )
+    			return new HashMap<string, string>();
+            return (HashMap<string, string>)data;
 		}
 	}
 }
